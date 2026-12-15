@@ -1,0 +1,72 @@
+name: CI Dependensi dan Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [Minggu-13/dependensi-build]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ matrix.project }}/.nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-bundle
+          path: ${{ matrix.project }}/dist/index.cjs
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    defaults:
+      run:
+        working-directory: Minggu-13/dependensi-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: Minggu-13/dependensi-build/.nvmrc
+      - run: npm ci
+      - run: npm test
+  security-audit:
+    runs-on: ubuntu-latest
+    needs: build
+    defaults:
+      run:
+        working-directory: Minggu-13/dependensi-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: Minggu-13/dependensi-build/.nvmrc
+      - run: npm ci
+      - run: npm audit --audit-level=high
+  docker:
+    runs-on: ubuntu-latest
+    needs: [test, security-audit]
+    defaults:
+      run:
+        working-directory: Minggu-13/dependensi-build
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t praktik-build .
+      - run: docker run --rm praktik-build 'Docker CI'

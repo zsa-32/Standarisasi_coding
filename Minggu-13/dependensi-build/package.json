@@ -1,0 +1,17 @@
+{
+  "name": "praktik-repro-build",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/index.cjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "picocolors": "1.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4"
+  }
+}
