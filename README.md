@@ -7,3 +7,8 @@ Pekerjaan praktikum dan konfigurasi CI per pertemuan. Folder dikelompokkan berda
 - Minggu 11: unit test dan pengujian otomatis
 - Minggu 12: quality gate dan percobaan pull request
 - Minggu 13: pemasangan dependensi dan build yang dapat diulang
+
+- Minggu 14: patch dan bukti refaktor presensi Arrava
+- Minggu 15: studi kasus Java dan alat evaluasi Express
+
+Bukti commit berbahasa Indonesia tersedia di branch codex/minggu-09-praktik dan codex/minggu-10-commitlint.

@@ -1,0 +1,169 @@
+From 108fb90746ad7bf190364a30e42e3f8b396c3381 Mon Sep 17 00:00:00 2001
+From: Praktik Standarisasi Kode <praktik@example.invalid>
+Date: Tue, 15 Dec 2026 18:21:29 +0700
+Subject: [PATCH] refactor(presensi): rapikan validasi dan rekap
+
+---
+ app/Services/AttendanceService.php | 83 +++++++++++++++++-------------
+ 1 file changed, 48 insertions(+), 35 deletions(-)
+
+diff --git a/app/Services/AttendanceService.php b/app/Services/AttendanceService.php
+index 6699943..c620311 100644
+--- a/app/Services/AttendanceService.php
++++ b/app/Services/AttendanceService.php
+@@ -46,12 +46,12 @@ public function markExpired(): int
+      */
+     public function checkIn(User $user, string $token, ?string $ip = null, ?string $userAgent = null): Presensi
+     {
+-        if (!$user->isGuru()) {
++        if (! $user->isGuru()) {
+             throw new Gagal(Gagal::FORBIDDEN_ROLE, 'Hanya mentor/guru yang dapat melakukan check-in absensi.');
+         }
+ 
+-        $kunciUser = 'attendance-gagal:user:' . $user->id_pengguna;
+-        $kunciIp = 'attendance-gagal:ip:' . ($ip ?? 'tidak-diketahui');
++        $kunciUser = 'attendance-gagal:user:'.$user->id_pengguna;
++        $kunciIp = 'attendance-gagal:ip:'.($ip ?? 'tidak-diketahui');
+         foreach ([$kunciUser, $kunciIp] as $kunci) {
+             if (RateLimiter::tooManyAttempts($kunci, self::MAKS_GAGAL_PER_MENIT)) {
+                 $detik = RateLimiter::availableIn($kunci);
+@@ -59,31 +59,15 @@ public function checkIn(User $user, string $token, ?string $ip = null, ?string $
+             }
+         }
+ 
+-        $token = trim($token);
+-        $session = preg_match('/^[A-Za-z0-9]{64}$/', $token)
+-            ? SesiPresensi::where('token_sesi', $token)->first()
+-            : null;
++        $session = $this->findByToken($token);
+ 
+-        if (!$session) {
++        if (! $session) {
+             RateLimiter::hit($kunciUser, 60);
+             RateLimiter::hit($kunciIp, 60);
+             throw new Gagal(Gagal::TOKEN_INVALID, 'Token tidak valid. Periksa kembali QR atau token yang dimasukkan.');
+         }
+ 
+-        if ($session->status_sesi === SesiPresensi::STATUS_TUTUP) {
+-            throw new Gagal(Gagal::SESSION_CLOSED, 'Sesi absensi ini sudah ditutup oleh admin.');
+-        }
+-
+-        if ($session->status_sesi === SesiPresensi::STATUS_KADALUARSA || ($session->batas_kadaluarsa && $session->batas_kadaluarsa->lte(now()))) {
+-            if ($session->status_sesi === SesiPresensi::STATUS_BUKA) {
+-                $session->update(['status_sesi' => SesiPresensi::STATUS_KADALUARSA]);
+-            }
+-            throw new Gagal(Gagal::SESSION_EXPIRED, 'Sesi absensi ini sudah berakhir.');
+-        }
+-
+-        if (!$session->hasStarted()) {
+-            throw new Gagal(Gagal::NOT_STARTED, 'Sesi absensi belum dimulai. Mulai pukul ' . $session->startsAt()->format('H:i') . '.');
+-        }
++        $this->pastikanSesiBerjalan($session);
+ 
+         $sudah = Presensi::where('kode_sesi', $session->kode_sesi)->where('id_siswa', $user->id_pengguna)->first();
+         if ($sudah) {
+@@ -115,6 +99,25 @@ public function checkIn(User $user, string $token, ?string $ip = null, ?string $
+         }
+     }
+ 
++    /** @throws Gagal */
++    private function pastikanSesiBerjalan(SesiPresensi $session): void
++    {
++        if ($session->status_sesi === SesiPresensi::STATUS_TUTUP) {
++            throw new Gagal(Gagal::SESSION_CLOSED, 'Sesi absensi ini sudah ditutup oleh admin.');
++        }
++
++        if ($session->status_sesi === SesiPresensi::STATUS_KADALUARSA || ($session->batas_kadaluarsa && $session->batas_kadaluarsa->lte(now()))) {
++            if ($session->status_sesi === SesiPresensi::STATUS_BUKA) {
++                $session->update(['status_sesi' => SesiPresensi::STATUS_KADALUARSA]);
++            }
++            throw new Gagal(Gagal::SESSION_EXPIRED, 'Sesi absensi ini sudah berakhir.');
++        }
++
++        if (! $session->hasStarted()) {
++            throw new Gagal(Gagal::NOT_STARTED, 'Sesi absensi belum dimulai. Mulai pukul '.$session->startsAt()->format('H:i').'.');
++        }
++    }
++
+     public function findByToken(string $token): ?SesiPresensi
+     {
+         $token = trim($token);
+@@ -126,7 +129,7 @@ public function findByToken(string $token): ?SesiPresensi
+ 
+     public function qrSvg(SesiPresensi $session, int $size = 360): string
+     {
+-        $renderer = new ImageRenderer(new RendererStyle($size, 2), new SvgImageBackEnd());
++        $renderer = new ImageRenderer(new RendererStyle($size, 2), new SvgImageBackEnd);
+         $svg = (new Writer($renderer))->writeString($session->checkInUrl());
+ 
+         return preg_replace('/^<\?xml.*?\?>\s*/s', '', $svg);
+@@ -147,12 +150,14 @@ public function report(SesiPresensi $session): array
+             ->orderBy('nama_pengguna')
+             ->get(['id_pengguna', 'nama_pengguna', 'email']);
+ 
++        $jumlahPerStatus = $records->countBy('status_kehadiran');
++
+         return [
+             'records' => $records,
+             'belum' => $belum,
+             'ringkasan' => [
+-                'hadir' => $records->where('status_kehadiran', Presensi::STATUS_HADIR)->count(),
+-                'terlambat' => $records->where('status_kehadiran', Presensi::STATUS_TERLAMBAT)->count(),
++                'hadir' => $jumlahPerStatus->get(Presensi::STATUS_HADIR, 0),
++                'terlambat' => $jumlahPerStatus->get(Presensi::STATUS_TERLAMBAT, 0),
+                 'belum' => $belum->count(),
+             ],
+         ];
+@@ -163,24 +168,32 @@ public function csvRows(SesiPresensi $session): array
+         $data = $this->report($session);
+         $baris = [['Nama', 'Email', 'Status', 'Waktu Check-in']];
+ 
+-        foreach ($data['records'] as $r) {
+-            $baris[] = [
+-                $this->aman($r->siswa->nama_pengguna ?? '-'),
+-                $this->aman($r->siswa->email ?? '-'),
+-                $r->status_kehadiran === Presensi::STATUS_TERLAMBAT ? 'Terlambat' : 'Hadir',
+-                $r->waktu_scan ? $r->waktu_scan->format('Y-m-d H:i:s') : '',
+-            ];
++        foreach ($data['records'] as $presensi) {
++            $baris[] = $this->barisCsvPresensi($presensi);
+         }
+-        foreach ($data['belum'] as $u) {
+-            $baris[] = [$this->aman($u->nama_pengguna), $this->aman($u->email), 'Belum check-in', ''];
++
++        foreach ($data['belum'] as $guru) {
++            $baris[] = [$this->aman($guru->nama_pengguna), $this->aman($guru->email), 'Belum check-in', ''];
+         }
+ 
+         return $baris;
+     }
+ 
++    /** @return array{string, string, string, string} */
++    private function barisCsvPresensi(Presensi $presensi): array
++    {
++        return [
++            $this->aman($presensi->siswa->nama_pengguna ?? '-'),
++            $this->aman($presensi->siswa->email ?? '-'),
++            $presensi->status_kehadiran === Presensi::STATUS_TERLAMBAT ? 'Terlambat' : 'Hadir',
++            $presensi->waktu_scan?->format('Y-m-d H:i:s') ?? '',
++        ];
++    }
++
+     private function sudahCheckIn(Presensi $rec): Gagal
+     {
+         $jam = $rec->waktu_scan ? $rec->waktu_scan->format('H:i') : '-';
++
+         return new Gagal(
+             Gagal::ALREADY_CHECKED_IN,
+             "Anda sudah check-in pada sesi ini pukul {$jam}."
+@@ -189,6 +202,6 @@ private function sudahCheckIn(Presensi $rec): Gagal
+ 
+     private function aman(string $nilai): string
+     {
+-        return preg_match('/^[=+\-@\t\r]/', $nilai) ? "'" . $nilai : $nilai;
++        return preg_match('/^[=+\-@\t\r]/', $nilai) ? "'".$nilai : $nilai;
+     }
+ }
+-- 
+2.37.3.windows.1
+

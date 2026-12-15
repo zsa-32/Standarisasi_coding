@@ -1,0 +1,178 @@
+{
+  "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "productionFiles": 7,
+  "productionNonBlankLines": 2351,
+  "repositoryJSFiles": 142,
+  "repositoryNonBlankJSLines": 18004,
+  "measuredFunctions": 109,
+  "averageCC": 3.04,
+  "maxCC": 23,
+  "over10": 2,
+  "over20": 1,
+  "topFunctions": [
+    {
+      "file": "lib/response.js",
+      "line": 126,
+      "score": 23,
+      "label": "Function 'send'"
+    },
+    {
+      "file": "lib/response.js",
+      "line": 437,
+      "score": 13,
+      "label": "Function 'download'"
+    },
+    {
+      "file": "lib/application.js",
+      "line": 522,
+      "score": 10,
+      "label": "Function 'render'"
+    },
+    {
+      "file": "lib/response.js",
+      "line": 748,
+      "score": 8,
+      "label": "Function"
+    },
+    {
+      "file": "lib/view.js",
+      "line": 52,
+      "score": 8,
+      "label": "Function 'View'"
+    },
+    {
+      "file": "lib/request.js",
+      "line": 469,
+      "score": 7,
+      "label": "Function"
+    },
+    {
+      "file": "lib/response.js",
+      "line": 264,
+      "score": 7,
+      "label": "Function 'jsonp'"
+    },
+    {
+      "file": "lib/response.js",
+      "line": 375,
+      "score": 7,
+      "label": "Function 'sendFile'"
+    },
+    {
+      "file": "lib/response.js",
+      "line": 408,
+      "score": 7,
+      "label": "Function"
+    },
+    {
+      "file": "lib/utils.js",
+      "line": 89,
+      "score": 7,
+      "label": "Function 'acceptParams'"
+    },
+    {
+      "file": "lib/application.js",
+      "line": 190,
+      "score": 6,
+      "label": "Function 'use'"
+    },
+    {
+      "file": "lib/request.js",
+      "line": 64,
+      "score": 6,
+      "label": "Function 'header'"
+    }
+  ],
+  "staticRequireFanOut": [
+    {
+      "file": "index.js",
+      "targets": [
+        "./lib/express"
+      ]
+    },
+    {
+      "file": "lib/application.js",
+      "targets": [
+        "finalhandler",
+        "debug",
+        "./view",
+        "node:http",
+        "./utils",
+        "node:path",
+        "once",
+        "router",
+        "ejs",
+        "node:https",
+        "express"
+      ]
+    },
+    {
+      "file": "lib/express.js",
+      "targets": [
+        "body-parser",
+        "node:events",
+        "merge-descriptors",
+        "./application",
+        "router",
+        "./request",
+        "./response",
+        "serve-static"
+      ]
+    },
+    {
+      "file": "lib/request.js",
+      "targets": [
+        "accepts",
+        "node:net",
+        "type-is",
+        "node:http",
+        "fresh",
+        "range-parser",
+        "parseurl",
+        "proxy-addr"
+      ]
+    },
+    {
+      "file": "lib/response.js",
+      "targets": [
+        "content-disposition",
+        "http-errors",
+        "depd",
+        "encodeurl",
+        "escape-html",
+        "node:http",
+        "on-finished",
+        "mime-types",
+        "node:path",
+        "statuses",
+        "cookie-signature",
+        "./utils",
+        "cookie",
+        "send",
+        "vary",
+        "node:buffer"
+      ]
+    },
+    {
+      "file": "lib/utils.js",
+      "targets": [
+        "node:http",
+        "content-type",
+        "etag",
+        "mime-types",
+        "proxy-addr",
+        "qs",
+        "node:querystring",
+        "node:buffer"
+      ]
+    },
+    {
+      "file": "lib/view.js",
+      "targets": [
+        "debug",
+        "node:path",
+        "node:fs"
+      ]
+    }
+  ]
+}
