@@ -1,0 +1,7 @@
+# Salin ke root Express jika tersedia akses SonarQube Cloud.
+sonar.projectKey=GANTI_DENGAN_PROJECT_KEY
+sonar.organization=GANTI_DENGAN_ORGANISASI
+sonar.sources=index.js,lib
+sonar.tests=test
+sonar.javascript.lcov.reportPaths=coverage/lcov.info
+sonar.sourceEncoding=UTF-8

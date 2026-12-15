@@ -1,0 +1,7 @@
+{"file":"index.js","maintainability":140.947,"aggregate":{"logical":3,"physical":12}}
+{"file":"lib/application.js","maintainability":96.483,"aggregate":{"logical":283,"physical":632}}
+{"file":"lib/express.js","maintainability":97.05,"aggregate":{"logical":50,"physical":82}}
+{"file":"lib/request.js","maintainability":101.96,"aggregate":{"logical":196,"physical":528}}
+{"file":"lib/response.js","maintainability":92.187,"aggregate":{"logical":546,"physical":1051}}
+{"file":"lib/utils.js","maintainability":100.288,"aggregate":{"logical":156,"physical":272}}
+{"file":"lib/view.js","maintainability":96.38,"aggregate":{"logical":100,"physical":206}}
