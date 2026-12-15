@@ -1,0 +1,38 @@
+name: CI Minggu 11
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Shopping Cart quality 11
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ hashFiles('Minggu-11/shopping-cart/package-lock.json') != '' && 'Minggu-11/shopping-cart' || '.' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - name: Unit tests and coverage gate
+        run: |
+          set -o pipefail
+          npm run test:coverage | tee coverage.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shopping-cart-coverage
+          path: |
+            coverage.txt
+            Minggu-11/shopping-cart/coverage.txt
+          if-no-files-found: ignore

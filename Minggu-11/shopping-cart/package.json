@@ -1,0 +1,20 @@
+{
+  "name": "praktik-shopping-cart",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=src/** --test-coverage-lines=70 --test-coverage-branches=70 --test-coverage-functions=70 --test",
+    "lint": "eslint src tests",
+    "format:check": "prettier --check src tests",
+    "format": "prettier --write src tests"
+  },
+  "devDependencies": {
+    "eslint": "9.39.4",
+    "prettier": "3.8.1"
+  }
+}
