@@ -1,7 +1,7 @@
 # Latihan Version Control
 
-Nama lengkap ____________________
-NIM ____________________
+Nama lengkap M.Fahrul Rizal Kurniawan
+NIM E41251539
 
 Repositori ini memuat modul kecil untuk mencatat materi belajar dan mendemonstrasikan riwayat perubahan dengan Git.
 
