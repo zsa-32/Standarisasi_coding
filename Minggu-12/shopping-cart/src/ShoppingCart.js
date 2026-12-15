@@ -43,3 +43,4 @@ export class ShoppingCart {
     return Math.round(subtotal * ((100 - discount) / 100));
   }
 }
+export const buktiFormat={hasil:true};
