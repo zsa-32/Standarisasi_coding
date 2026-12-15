@@ -15,7 +15,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ${{ hashFiles('Minggu-12/shopping-cart/package-lock.json') != '' && 'Minggu-12/shopping-cart' || '.' }}
+        working-directory: Minggu-12/shopping-cart
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
